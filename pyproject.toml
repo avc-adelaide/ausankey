@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ausankey"
-version = "1.9"
+version = "1.10"
 
 description = "Sankey diagrams simply"
 readme = "README.md"
