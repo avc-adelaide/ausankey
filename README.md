@@ -51,7 +51,7 @@ plt.show()
 If you are a `uv` user, this will get you started:
 
 ```
-cd ausankey-example && mkdir ausankey-example
+mkdir ausankey-example && cd ausankey-example
 uv init --bare
 uv add ausankey
 uv run ausankey-example.py
