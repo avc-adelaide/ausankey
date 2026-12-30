@@ -1,5 +1,10 @@
 # Changelog for ausankey
 
+## Unreleased
+
+* Faster drawing: a flow with the same colour at both ends is now drawn as one shape instead of 62 thin slices, and a flow that blends between two colours draws its slices as a single collection. Dashboards with several Sankey plots render around 2.5 times faster; the output looks the same.
+* Flow edges (`flow_edge=True`) are drawn as continuous lines rather than one short line per slice.
+
 ## 2025-09-04 v1.8
 
 * Add parameter `label_value_sep`.

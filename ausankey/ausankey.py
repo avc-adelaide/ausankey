@@ -848,15 +848,7 @@ class Sankey:
             self.node_pos_bot[ii][1][lbl_r] += rlen
 
             xx = np.linspace(x_lr[0], x_lr[1], len(ys_d))
-            cc = self.combine_colours(self.color_dict[lbl_l], self.color_dict[lbl_r], len(ys_d))
-
-            for jj in range(len(ys_d) - 1):
-                self.draw_flow(
-                    xx[[jj, jj + 1]],
-                    ys_d[[jj, jj + 1]],
-                    ys_u[[jj, jj + 1]],
-                    cc[:, jj],
-                )
+            self.draw_flow(xx, ys_d, ys_u, self.color_dict[lbl_l], self.color_dict[lbl_r])
 
             sides = []
             if self.value_loc[ii] in ("left", "both"):
@@ -937,36 +929,74 @@ class Sankey:
 
     ###########################################
 
-    def draw_flow(self, xx, yd, yu, col):
-        """Draw a single flow"""
-        if (yd[0] == yu[0]) or (yd[-1] == yu[-1]):
+    def draw_flow(self, xx, yd, yu, col_l, col_r):
+        """Draw a single flow between two nodes
+
+        A flow with the same colour at both ends is drawn as one shape. A flow
+        that changes colour is drawn as thin slices along its length, all in a
+        single collection, so the colour can blend from left to right.
+        Slices with zero thickness at either end are not drawn.
+        """
+        col_l = mpl.colors.to_rgba(col_l)
+        col_r = mpl.colors.to_rgba(col_r)
+        thick = yd != yu
+        keep = np.flatnonzero(thick[:-1] & thick[1:])
+        if len(keep) == 0:
             return
-        self.ax.fill_between(
-            xx,
-            yd,
-            yu,
-            color=col,
-            alpha=self.flow_alpha,
-            lw=0,
-            edgecolor="none",
-            snap=True,
-        )
-        # edges:
-        if self.flow_edge:
-            self.ax.plot(
+
+        if col_l == col_r:
+            self.ax.fill_between(
                 xx,
                 yd,
-                color=col,
-                lw=self.flow_lw,
-                snap=True,
-            )
-            self.ax.plot(
-                xx,
                 yu,
-                color=col,
-                lw=self.flow_lw,
+                where=thick,
+                color=col_l,
+                alpha=self.flow_alpha,
+                lw=0,
+                edgecolor="none",
                 snap=True,
             )
+            if self.flow_edge:
+                for yy in (yd, yu):
+                    self.ax.plot(
+                        xx,
+                        np.ma.masked_where(~thick, yy),
+                        color=col_l,
+                        lw=self.flow_lw,
+                        snap=True,
+                    )
+            return
+
+        cc = self.combine_colours(col_l, col_r, len(xx)).T[keep]
+        x0, x1 = xx[keep], xx[keep + 1]
+        quads = np.stack(
+            [
+                np.column_stack([x0, yd[keep]]),
+                np.column_stack([x1, yd[keep + 1]]),
+                np.column_stack([x1, yu[keep + 1]]),
+                np.column_stack([x0, yu[keep]]),
+            ],
+            axis=1,
+        )
+        self.ax.add_collection(
+            mpl.collections.PolyCollection(
+                quads,
+                facecolors=cc,
+                alpha=self.flow_alpha,
+                linewidths=0,
+                edgecolors="none",
+                snap=True,
+            )
+        )
+        if self.flow_edge:
+            for yy in (yd, yu):
+                segs = np.stack(
+                    [np.column_stack([x0, yy[keep]]), np.column_stack([x1, yy[keep + 1]])],
+                    axis=1,
+                )
+                self.ax.add_collection(
+                    mpl.collections.LineCollection(segs, colors=cc, linewidths=self.flow_lw, snap=True)
+                )
 
     ###########################################
 
