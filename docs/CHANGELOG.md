@@ -4,6 +4,7 @@
 
 * Faster drawing: a flow with the same colour at both ends is now drawn as one shape instead of 62 thin slices, and a flow that blends between two colours draws its slices as a single collection. Dashboards with several Sankey plots render around 2.5 times faster; the output looks the same.
 * Flow edges (`flow_edge=True`) are drawn as continuous lines rather than one short line per slice.
+* Requires Python 3.10 or later (3.9 is no longer tested); now tested up to Python 3.14.
 
 ## 2026-01-14 v1.9
 
