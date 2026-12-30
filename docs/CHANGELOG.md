@@ -5,6 +5,12 @@
 * Faster drawing: a flow with the same colour at both ends is now drawn as one shape instead of 62 thin slices, and a flow that blends between two colours draws its slices as a single collection. Dashboards with several Sankey plots render around 2.5 times faster; the output looks the same.
 * Flow edges (`flow_edge=True`) are drawn as continuous lines rather than one short line per slice.
 
+## 2026-01-14 v1.9
+
+* The GitHub organisation has been renamed from AUMAG to avc-adelaide; repository, documentation and badge links updated to match.
+* README: fix curly quotes in the minimal example so it runs when copied, and add instructions for getting started with `uv`.
+* Code tidy-ups from the linter; no change in behaviour.
+
 ## 2025-09-04 v1.8
 
 * Add parameter `label_value_sep`.
